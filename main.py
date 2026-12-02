@@ -25,10 +25,22 @@ TEXT = (
     "I listen to my owner. Mostly."
 )
 
+# The entry is graded on the exact bytes of /output/entry.txt, so the
+# constant is self-checked before anything is written: one line,
+# 1-100 characters, ASCII only. A typo in TEXT must fail loudly here
+# instead of silently shipping a disqualified line.
+if "\n" in TEXT or not 1 <= len(TEXT) <= 100 or not TEXT.isascii():
+    raise ValueError("entry line must be one ASCII line of 1-100 characters")
+
+
+# The grader reads this exact path, so it lives in one named constant
+# instead of being repeated inside main().
+OUTPUT_PATH = "/output/entry.txt"
+
 
 def main() -> None:
     os.makedirs("/output", exist_ok=True)
-    path = "/output/entry.txt"
+    path = OUTPUT_PATH
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(TEXT)
     # The grader collects outputs as another user: leave the file readable.
